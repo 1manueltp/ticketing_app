@@ -1,0 +1,38 @@
+*.log
+.DS_Store
+# Konfigurasi lokal dan kunci privat
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.pfx
+*private*.pem
+
+# Cadangan database lokal
+/*.sql
+/*.sql.gz
+/*.dump
+/backups/
+
+# Gambar unggahan acara dengan nama timestamp dari EventController
+/public/events/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9].*
+
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db
