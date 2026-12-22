@@ -128,7 +128,7 @@
                             <th class="w-1/3">tipe</th>
                             <th>Harga</th>
                             <th>Stok</th>
-                            <th>Aksi</th>
+                            <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -136,15 +136,17 @@
                             <tr>
                                 <th>{{ $index + 1 }}</th>
                                 <td>{{ $ticket->tipe }}</td>
-                                <td>{{ $ticket->harga }}</td>
+                                <td>Rp {{ number_format($ticket->harga, 0, ',', '.') }}</td>
                                 <td>{{ $ticket->stok }}</td>
                                 <td>
-                                    <button class="btn btn-sm btn-primary mr-2" onclick="openEditModal(this)"
-                                        data-id="{{ $ticket->id }}" data-tipe="{{ $ticket->tipe_tiket_id }}"
-                                        data-harga="{{ $ticket->harga }}"
-                                        data-stok="{{ $ticket->stok }}">Edit</button>
-                                    <button class="btn btn-sm bg-red-500 text-white" onclick="openDeleteModal(this)"
-                                        data-id="{{ $ticket->id }}">Hapus</button>
+                                    <div class="flex items-center justify-center gap-3">
+                                        <button class="btn btn-sm btn-primary" onclick="openEditModal(this)"
+                                            data-id="{{ $ticket->id }}" data-tipe="{{ $ticket->tipe_tiket_id }}"
+                                            data-harga="{{ $ticket->harga }}"
+                                            data-stok="{{ $ticket->stok }}">Edit</button>
+                                        <button class="btn btn-sm bg-red-500 text-white" onclick="openDeleteModal(this)"
+                                            data-id="{{ $ticket->id }}">Hapus</button>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -182,8 +184,7 @@
                 <label class="label">
                     <span class="label-text font-semibold">Harga</span>
                 </label>
-                <input type="number" name="harga" placeholder="Contoh: 50000" class="input input-bordered w-full"
-                    required />
+                <x-admin.rupiah required />
             </div>
             <div class="form-control mb-4">
                 <label class="label">
@@ -224,8 +225,7 @@
                 <label class="label">
                     <span class="label-text font-semibold">Harga</span>
                 </label>
-                <input type="number" name="harga" id="edit_harga" placeholder="Contoh: 50000"
-                    class="input input-bordered w-full" required />
+                <x-admin.rupiah id="edit_harga" required />
             </div>
             <div class="form-control mb-4">
                 <label class="label">
@@ -303,7 +303,7 @@
             const form = document.querySelector('#edit_ticket_modal form');
             document.getElementById("edit_ticket_id").value = id;
             document.getElementById("edit_tipe").value = tipe;
-            document.getElementById("edit_harga").value = harga;
+            document.getElementById("edit_harga").value = Number(harga).toLocaleString('id-ID');
             document.getElementById("edit_stok").value = stok;
 
             // Set action dengan parameter ID

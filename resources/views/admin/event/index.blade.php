@@ -27,7 +27,7 @@
                         <th>Kategori</th>
                         <th>Tanggal</th>
                         <th>Lokasi</th>
-                        <th>Aksi</th>
+                        <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -38,10 +38,15 @@
                         <td>{{ $event->kategori->nama }}</td>
                         <td>{{ $event->tanggal_waktu->format('d M Y') }}</td>
                         <td>{{ $event->lokasi }}</td>
-                        <td>
-                            <a href="{{ route('admin.events.show', $event->id) }}" class="btn btn-sm btn-info mr-2">Detail</a>
-                            <a href="{{ route('admin.events.edit', $event->id) }}" class="btn btn-sm btn-primary mr-2">Edit</a>
-                            <button class="btn btn-sm bg-red-500 text-white" onclick="openDeleteModal(this)" data-id="{{ $event->id }}">Hapus</button>
+                        <td class="align-middle">
+                            <div class="flex flex-nowrap items-center justify-center gap-3" role="group" aria-label="Aksi untuk {{ $event->judul }}">
+                                <a href="{{ route('admin.events.show', $event->id) }}"
+                                   class="btn btn-sm btn-info text-white">Detail</a>
+                                <a href="{{ route('admin.events.edit', $event->id) }}"
+                                   class="btn btn-sm btn-primary">Edit</a>
+                                <button type="button" class="btn btn-sm bg-red-500 text-white"
+                                        onclick="openDeleteModal(this)" data-id="{{ $event->id }}">Hapus</button>
+                            </div>
                         </td>
                     </tr>
                     @empty

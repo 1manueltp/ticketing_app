@@ -4,17 +4,43 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\TipeTiket;
+use App\Models\Tiket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class TipeTiketController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $types = TipeTiket::withCount('tikets')->orderBy('nama')->get();
 
-        return view('admin.ticket-types.index', compact('types'));
+        $editing = $types->firstWhere('id', $request->integer('edit'));
+        $editing?->load('tikets.event:id,judul');
+
+        return view('admin.ticket-types.index', compact('types', 'editing'));
+    }
+
+    public function updateTicket(Request $request, Tiket $ticket)
+    {
+        $data = $request->validate([
+            'tipe_tiket_id' => 'required|integer|exists:tipe_tikets,id',
+            'tambahan' => 'required|integer|min:0',
+        ]);
+
+        return DB::transaction(function () use ($ticket, $data) {
+            $ticket = Tiket::lockForUpdate()->findOrFail($ticket->id);
+            if ($data['tambahan'] > 2147483647 - $ticket->stok) {
+                return back()->withErrors(['tambahan' => 'Jumlah stok terlalu besar.']);
+            }
+            $ticket->update([
+                'tipe_tiket_id' => $data['tipe_tiket_id'],
+                'stok' => $ticket->stok + $data['tambahan'],
+            ]);
+
+            return to_route('admin.ticket-types.index', ['edit' => $ticket->tipe_tiket_id])
+                ->with('success', 'Tiket '.$ticket->event->judul.' diperbarui. Stok sekarang '.$ticket->stok.'.');
+        });
     }
 
     public function store(Request $request)

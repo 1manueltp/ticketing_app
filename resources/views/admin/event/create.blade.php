@@ -115,6 +115,28 @@
                         </div>
                     </div>
 
+                    @if ($types->isNotEmpty())
+                        <fieldset class="rounded-xl bg-base-200 p-4">
+                            <h3 class="font-semibold">Tiket pertama (opsional)</h3>
+                            <p class="text-sm mb-3">Isi ketiga kolom atau kosongkan semuanya. Tiket lainnya dapat ditambahkan di detail event.</p>
+                            <div class="grid gap-3 md:grid-cols-3">
+                                <label>Tipe tiket
+                                    <select name="tipe_tiket_id" class="select select-bordered w-full">
+                                        <option value="">Pilih tipe tiket</option>
+                                        @foreach ($types as $type)
+                                            <option value="{{ $type->id }}" @selected(old('tipe_tiket_id') == $type->id)>{{ $type->nama }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label>Harga (Rp)
+                                    <x-admin.rupiah :value="old('harga')" />
+                                </label>
+                                <label>Stok
+                                    <input type="number" min="0" name="stok" value="{{ old('stok') }}" class="input w-full" placeholder="Contoh: 100">
+                                </label>
+                            </div>
+                        </fieldset>
+                    @endif
                     <!-- Tombol Submit -->
                     <div class="card-actions justify-end mt-6">
                         <button type="reset" class="btn btn-ghost">Reset</button>

@@ -1,4 +1,24 @@
 <x-layouts.app>
+  <style>
+    input.ticket-quantity[type="number"],
+    input.ticket-quantity[type="number"]:focus {
+      appearance: textfield;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent;
+      padding: 0;
+    }
+    input.ticket-quantity:focus-visible {
+      text-decoration: underline 2px #2563eb;
+      text-underline-offset: 3px;
+    }
+    input.ticket-quantity::-webkit-inner-spin-button,
+    input.ticket-quantity::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
   <section class="max-w-7xl mx-auto py-12 px-6">
     <nav class="mb-6">
       <div class="breadcrumbs">
@@ -31,7 +51,6 @@
 
                 <div class="mt-3 flex gap-2 items-center">
                   <span class="badge badge-primary">{{ $event->kategori?->nama ?? 'Tanpa Kategori' }}</span>
-                  <span class="badge">{{ $event->user?->name ?? 'Penyelenggara' }}</span>
                 </div>
               </div>
 
@@ -41,11 +60,16 @@
 
             <div class="divider"></div>
 
-            <h3 class="text-xl font-bold">Pilih Tiket</h3>
+            <h3 id="ticketSelection" tabindex="-1" class="scroll-mt-6 text-xl font-bold">Pilih Tiket</h3>
+            <p id="ticketWarning" role="alert" class="hidden mt-3 rounded-lg bg-amber-100 px-4 py-3 text-sm font-medium text-amber-950">
+              {{ $event->tikets->contains('stok', '>', 0)
+                  ? 'Pilih minimal satu tiket dengan tombol + sebelum checkout.'
+                  : 'Saat ini tidak ada tiket yang tersedia untuk event ini.' }}
+            </p>
 
             <div class="mt-4 space-y-4">
               @forelse($event->tikets as $tiket)
-                <div class="card card-side shadow-sm p-4 items-center">
+                <div class="flex flex-wrap gap-2 shadow-sm rounded-xl p-3 items-center justify-between">
                   <div class="flex-1">
                     <h4 class="font-bold">{{ $tiket->tipe }}</h4>
                     <p class="text-sm text-gray-500">Stok: <span id="stock-{{ $tiket->id }}">{{ $tiket->stok }}</span></p>
@@ -57,12 +81,13 @@
                       {{ $tiket->harga ? 'Rp ' . number_format($tiket->harga, 0, ',', '.') : 'Gratis' }}
                     </div>
 
-                    <div class="mt-3 flex items-center justify-end gap-2">
-                      <button type="button" class="btn btn-sm btn-outline" data-action="dec" data-id="{{ $tiket->id }}"
+                    <div class="mt-3 flex items-center justify-end gap-0">
+                      <button type="button" class="size-10 cursor-pointer rounded-full text-2xl text-blue-900 hover:bg-blue-50" data-action="dec" data-id="{{ $tiket->id }}"
                         aria-label="Kurangi satu">−</button>
                       <input id="qty-{{ $tiket->id }}" type="number" min="0" max="{{ $tiket->stok }}" value="0"
-                        class="input input-bordered w-16 text-center" data-id="{{ $tiket->id }}" />
-                      <button type="button" class="btn btn-sm btn-outline" data-action="inc" data-id="{{ $tiket->id }}"
+                        aria-label="Jumlah tiket {{ $tiket->tipe }}" inputmode="numeric"
+                        class="ticket-quantity w-8 text-center text-sm font-semibold tabular-nums" data-id="{{ $tiket->id }}" />
+                      <button type="button" class="size-10 cursor-pointer rounded-full text-2xl text-blue-900 hover:bg-blue-50" data-action="inc" data-id="{{ $tiket->id }}"
                         aria-label="Tambah satu">+</button>
                     </div>
 
@@ -98,8 +123,8 @@
           </div>
 
           @auth
-            <button id="checkoutButton" class="btn btn-primary !bg-blue-900 text-white btn-block mt-6"
-              onclick="openCheckout()" disabled>Checkout</button>
+            <button type="button" id="checkoutButton" class="btn btn-primary !bg-blue-900 text-white btn-block mt-6"
+              onclick="openCheckout()">Checkout</button>
           @else
             <a href="{{ route('login') }}" class="btn btn-primary btn-block mt-6 text-white">Login untuk Checkout</a>
           @endauth
@@ -165,7 +190,17 @@
     const summaryItemsEl = document.getElementById('summaryItems');
     const summaryTotalEl = document.getElementById('summaryTotal');
     const selectedListEl = document.getElementById('selectedList');
-    const checkoutButton = document.getElementById('checkoutButton');
+    const ticketWarning = document.getElementById('ticketWarning');
+
+    function showTicketWarning() {
+      ticketWarning.classList.remove('hidden');
+      const selection = document.getElementById('ticketSelection');
+      selection.focus({ preventScroll: true });
+      selection.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        block: 'start'
+      });
+    }
 
     function updateSummary() {
       let totalQty = 0;
@@ -186,7 +221,7 @@
       summaryItemsEl.textContent = totalQty;
       summaryTotalEl.textContent = formatRupiah(totalPrice);
       selectedListEl.innerHTML = selectedHtml || '<p class="text-gray-500">Belum ada tiket dipilih</p>';
-      if (checkoutButton) checkoutButton.disabled = totalQty === 0;
+      if (totalQty > 0) ticketWarning.classList.add('hidden');
     }
 
     // Wire up plus/minus buttons and manual input
@@ -255,7 +290,11 @@
         }
       });
 
-      modalItems.innerHTML = itemsHtml || '<p class="text-gray-500">Belum ada item.</p>';
+      if (!itemsHtml) {
+        showTicketWarning();
+        return;
+      }
+      modalItems.innerHTML = itemsHtml;
       modalTotal.textContent = formatRupiah(total);
 
       if (typeof modal.showModal === 'function') {
@@ -281,7 +320,10 @@
       });
 
       if (items.length === 0) {
-        alert('Tidak ada tiket dipilih');
+        const modal = document.getElementById('checkout_modal');
+        modal.close?.();
+        modal.classList.remove('modal-open');
+        showTicketWarning();
         btn.removeAttribute('disabled');
         btn.textContent = 'Konfirmasi';
         return;

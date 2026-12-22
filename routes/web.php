@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('events', AdminEventController::class);
 
         Route::resource('ticket-types', TipeTiketController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::patch('ticket-types/tickets/{ticket}', [TipeTiketController::class, 'updateTicket'])->name('ticket-types.ticket');
         Route::resource('payment-types', TipePembayaranController::class)->only(['index', 'store', 'update', 'destroy']);
 
         // Tiket Management 

@@ -7,6 +7,8 @@ use App\Models\Event;
 use App\Models\TipeTiket;
 use App\Models\Kategori;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class EventController extends Controller
 {
@@ -25,7 +27,8 @@ class EventController extends Controller
     public function create()
     {
         $categories = Kategori::all();
-        return view('admin.event.create', compact('categories'));
+        $types = TipeTiket::orderBy('nama')->get();
+        return view('admin.event.create', compact('categories', 'types'));
     }
 
     /**
@@ -40,6 +43,9 @@ class EventController extends Controller
             'lokasi' => 'required|string|max:255',
             'kategori_id' => 'required|exists:kategoris,id',
             'gambar' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'tipe_tiket_id' => 'nullable|required_with:harga,stok|integer|exists:tipe_tikets,id',
+            'harga' => 'nullable|required_with:tipe_tiket_id,stok|integer|between:0,99999999',
+            'stok' => 'nullable|required_with:tipe_tiket_id,harga|integer|between:0,2147483647',
         ]);
 
         // Handle file upload
@@ -51,7 +57,13 @@ class EventController extends Controller
 
         $validatedData['user_id'] = auth()->user()->id ?? null;
 
-        Event::create($validatedData);
+        DB::transaction(function () use ($validatedData) {
+            $fields = ['tipe_tiket_id', 'harga', 'stok'];
+            $event = Event::create(Arr::except($validatedData, $fields));
+            if (isset($validatedData['tipe_tiket_id'])) {
+                $event->tikets()->create(Arr::only($validatedData, $fields));
+            }
+        });
 
         return redirect()->route('admin.events.index')->with('success', 'Event berhasil ditambahkan.');
     }

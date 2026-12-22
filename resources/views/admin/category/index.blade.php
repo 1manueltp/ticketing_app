@@ -26,7 +26,7 @@
                     <tr>
                         <th>No</th>
                         <th class="w-3/4">Nama Kategori</th>
-                        <th>Aksi</th>
+                        <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -35,8 +35,10 @@
                             <th>{{ $index + 1 }}</th>
                             <td>{{ $category->nama }}</td>
                             <td>
-                                <button class="btn btn-sm btn-primary mr-2" onclick="openEditModal(this)" data-id="{{ $category->id }}" data-nama="{{ $category->nama }}">Edit</button>
-                                <button class="btn btn-sm bg-red-500 text-white" onclick="openDeleteModal(this)" data-id="{{ $category->id }}">Hapus</button>
+                                <div class="flex items-center justify-center gap-3">
+                                    <button class="btn btn-sm btn-primary" onclick="openEditModal(this)" data-id="{{ $category->id }}" data-nama="{{ $category->nama }}">Edit</button>
+                                    <button class="btn btn-sm bg-red-500 text-white" onclick="openDeleteModal(this)" data-id="{{ $category->id }}">Hapus</button>
+                                </div>
                             </td>
                         </tr>
                         @empty

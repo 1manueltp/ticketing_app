@@ -32,7 +32,7 @@ class TiketController extends Controller
         $validatedData = request()->validate([
             'event_id' => 'required|exists:events,id',
             'tipe_tiket_id' => 'required|integer|exists:tipe_tikets,id',
-            'harga' => 'required|numeric|min:0',
+            'harga' => 'required|integer|between:0,99999999',
             'stok' => 'required|integer|min:0',
         ]);
 
@@ -67,7 +67,7 @@ class TiketController extends Controller
 
         $validatedData = $request->validate([
             'tipe_tiket_id' => 'required|integer|exists:tipe_tikets,id',
-            'harga' => 'required|numeric|min:0',
+            'harga' => 'required|integer|between:0,99999999',
             'stok' => 'required|integer|min:0',
         ]);
 

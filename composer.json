@@ -1,14 +1,19 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "bengtix/ticketing-app",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "BengTix adalah aplikasi Laravel untuk mengelola event, tiket, metode pembayaran, dan riwayat pemesanan.",
+    "keywords": ["laravel", "bengtix", "events", "ticketing"],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.4.1",
+        "ext-fileinfo": "*",
+        "ext-pdo": "*",
         "laravel/framework": "^12.0",
-        "laravel/tinker": "^2.10.1"
+        "laravel/tinker": "^2.10.1",
+        "monolog/monolog": "^3.0",
+        "nesbot/carbon": "^3.8.4",
+        "symfony/http-foundation": "^7.2"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -19,6 +24,11 @@
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
         "phpunit/phpunit": "^11.5.50"
+    },
+    "suggest": {
+        "ext-pdo_mysql": "Diperlukan jika BengTix menggunakan MySQL atau MariaDB.",
+        "ext-pdo_sqlite": "Diperlukan untuk konfigurasi SQLite bawaan dan pengujian PHPUnit.",
+        "ext-pcntl": "Diperlukan oleh Laravel Pail dalam skrip dev. Di Windows gunakan composer dev:windows."
     },
     "autoload": {
         "psr-4": {
@@ -44,6 +54,10 @@
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite --kill-others"
+        ],
+        "dev:windows": [
+            "Composer\\Config::disableProcessTimeout",
+            "npx concurrently -c \"#93c5fd,#c4b5fd,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"npm run dev\" --names=server,queue,vite --kill-others"
         ],
         "test": [
             "@php artisan config:clear --ansi",
